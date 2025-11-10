@@ -1,0 +1,21 @@
+# Environment variables
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Output files
+turkey_dataset*.json
+generation_progress*.json
+debug_response_*.txt
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
