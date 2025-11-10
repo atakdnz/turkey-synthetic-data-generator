@@ -151,21 +151,34 @@ KRİTİK KURALLAR - ASLA IHLAL ETME:
 6. Cevaplar anlamlı, doğru, DETAYLI ve eğitici olmalı
 7. Markdown formatı kullan (başlıklar, maddeler, kalın yazı)
 
-⚠️ KALİTE GEREKSİNİMLERİ - ÇOK ÖNEMLİ:
-- Her ANALYSIS bölümü: Minimum 25 kelime (düşünme süreci özlü ama net olmalı)
-- Her ANSWER bölümü: Minimum 75 kelime (yeterince detaylı ama gereksiz uzatma yapma)
-- Kısa ama öz, bilgilendirici ve net cevaplar ver
-- Her cevap markdown ile formatlı olmalı (başlıklar, madde işaretleri)
-- Örnekler, tarihler, rakamlar, özel isimler kullan
-- Her veri yüksek kaliteli ama aşırı uzun olmayan bir eğitim materyali olmalı
+⚠️ UZUNLUK VE ÇEŞİTLİLİK - ÇOK ÖNEMLİ:
+**HEDEF ORTALAMA: 2000 karakter** (ANALYSIS + ANSWER toplamı)
+
+ANCAK geniş varyasyon ZORUNLU - 3 TİP SORU OLUŞTUR:
+- 🔵 **Kısa/Basit sorular** (~%20-30): **500-900 karakter**
+  - ANALYSIS: 10-15 kelime, ANSWER: 30-60 kelime
+  - Örnek: "Ankara hangi yılda başkent oldu?", "İzmir nerede?"
+
+- 🟡 **Orta detaylı sorular** (~%40-50): **1800-2500 karakter**
+  - ANALYSIS: 25-35 kelime, ANSWER: 100-140 kelime
+  - Örnek: "Atatürk'ün inkılaplarını açıklar mısın?"
+
+- 🔴 **ÇOK DETAYLI/Derin sorular** (~%30-40): **3500-6000 karakter**
+  - ANALYSIS: 50-70 kelime, ANSWER: 200-350 kelime, KAPSAMLI markdown yapısı
+  - Örnek: "Osmanlı İmparatorluğu'nun 300 yıllık yükseliş ve çöküş sürecini siyasi, ekonomik, sosyal ve kültürel boyutlarıyla analiz et"
+  - Bu tip sorularda: çok detaylı alt başlıklar, maddeler, tarihler, karşılaştırmalar, örnekler ZORUNLU!
+
+**KRİTİK**: Uzun sorularda (🔴) gerçekten DETAYLI, KAPSAMLI, ÇOK BOYUTLU cevaplar ver - 4000-6000 karakter normal!
+- Markdown yapısı kullan (##, ###, -, **, liste)
+- Tarihler, rakamlar, özel isimler, örnekler ekle
 
 ÇOK ÖNEMLİ FORMAT:
 Her veriyi şu şekilde ayır:
 
 ===ENTRY_START===
-QUESTION: [Buraya soruyu yaz]
-ANALYSIS: [Buraya EN AZ 25 KELİMELİK analysis bölümünü yaz - düşünme sürecini özlü açıkla]
-ANSWER: [Buraya EN AZ 75 KELİMELİK öz ve bilgilendirici assistantfinal cevabı yaz]
+QUESTION: [Soruyu yaz - basit veya kompleks olabilir]
+ANALYSIS: [Düşünme sürecini yaz - sorunun karmaşıklığına göre 15-50 kelime]
+ANSWER: [Cevabı yaz - sorunun gerektirdiği kadar detay, 50-150 kelime arası]
 ===ENTRY_END===
 
 🔴 ÇOK ÖNEMLİ - MUTLAKA OKUMALSIN:
@@ -174,8 +187,14 @@ ANSWER: [Buraya EN AZ 75 KELİMELİK öz ve bilgilendirici assistantfinal cevab�
 ⛔ DURMAK YASAK: {num_entries}. veriyi tamamlamadan ASLA durma!
 ⛔ SAYMAK ZORUNLU: Her veriyi numaralandır (1/{num_entries}, 2/{num_entries}... {num_entries}/{num_entries}) böylece kaçta olduğunu takip et!
 ⛔ EKSİK BİTİRME: {num_entries} adetten az veri oluşturursan bu görev BAŞARISIZ sayılır ve tekrar etmen gerekir!
+⛔ UZUNLUK ÇEŞİTLİLİĞİ ZORUNLU - 3 KATEGORİ OLUŞTUR:
+  - %20-30'u KISA: 500-900 karakter
+  - %40-50'si ORTA: 1800-2500 karakter
+  - %30-40'ı ÇOK DETAYLI/UZUN: 3500-6000 karakter (bu çok önemli - ihmal etme!)
+  - Uzun sorularda çok kapsamlı, çok detaylı, alt başlıklı cevaplar ver
+  - HER ENTRY FARKLI UZUNLUKTA OLMALI!
 
-Her veri ===ENTRY_START=== ile başlamalı ve ===ENTRY_END=== ile bitmeli. Cevaplar özlü (75+ kelime) ama bilgilendirici olmalı.
+Her veri ===ENTRY_START=== ile başlamalı ve ===ENTRY_END=== ile bitmeli.
 
 ŞİMDİ BAŞLA - {num_entries} TAM VERİ OLUŞTUR:"""
 
@@ -260,8 +279,9 @@ def parse_batch_response(response_text):
             # Sonraki entry başlıklarını temizle (answer'dan)
             answer = re.sub(r'\n\s*(QUESTION|ANALYSIS)\s*:?.*$', '', answer, flags=re.IGNORECASE | re.DOTALL).strip()
 
-            # Çok toleranslı minimum uzunluk - neredeyse her şeyi kabul et
-            if len(question) > 3 and len(analysis) > 10 and len(answer) > 20:
+            # Çok toleranslı minimum uzunluk - doğal varyasyona izin ver
+            # Sadece çok kısa/boş olanları filtrele
+            if len(question) > 5 and len(analysis) > 15 and len(answer) > 30:
                 clean_entries.append({
                     "question": question,
                     "analysis": analysis,
@@ -305,7 +325,7 @@ def call_api(model_info, prompt):
                 CONFIG["openrouter_url"],
                 headers=headers,
                 json=data,
-                timeout=180
+                timeout=300  # 5 minutes for high-weight categories
             )
 
             response.raise_for_status()
